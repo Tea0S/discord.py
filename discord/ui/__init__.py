@@ -31,3 +31,4 @@ from .checkbox import *
 from .collapsible import *
 from .collapsible_item import *
 from .overflow_menu import *
+from .color_picker import *

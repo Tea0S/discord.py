@@ -702,6 +702,7 @@ class ComponentType(Enum):
     collapsible = 24
     overflow_menu = 25
     overflow_menu_action_item = 26
+    color_picker = 28
 
     def __int__(self) -> int:
         return self.value

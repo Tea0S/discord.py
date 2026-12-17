@@ -256,6 +256,13 @@ class ModalSubmitCheckboxInteractionData(ComponentBase):
     value: bool
 
 
+class ModalSubmitColorPickerInteractionData(ComponentBase):
+    type: Literal[28]
+    custom_id: str
+    id: int
+    value: Optional[int]
+
+
 ModalSubmitLabelComponentItemInteractionData = Union[
     ModalSubmitSelectInteractionData,
     ModalSubmitTextInputInteractionData,
@@ -263,6 +270,7 @@ ModalSubmitLabelComponentItemInteractionData = Union[
     ModalSubmitRadioGroupInteractionData,
     ModalSubmitCheckboxGroupInteractionData,
     ModalSubmitCheckboxInteractionData,
+    ModalSubmitColorPickerInteractionData,
 ]
 
 

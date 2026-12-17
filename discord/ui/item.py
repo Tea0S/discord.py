@@ -96,6 +96,7 @@ class Item(Generic[V]):
     - :class:`discord.ui.OverflowMenu`
     - :class:`discord.ui.OverflowMenuGroup`
     - :class:`discord.ui.OverflowMenuActionItem`
+    - :class:`discord.ui.ColorPicker`
 
     .. versionadded:: 2.0
     """
