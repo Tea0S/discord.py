@@ -20,6 +20,7 @@ from .container import *
 from .file import *
 from .media_gallery import *
 from .section import *
+from .section_v2 import *
 from .separator import *
 from .text_display import *
 from .thumbnail import *

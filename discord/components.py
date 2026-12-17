@@ -43,6 +43,7 @@ from .enums import (
     ChannelType,
     SelectDefaultValueType,
     SeparatorSpacing,
+    ThumbnailSize,
     MediaItemLoadingState,
     OverflowMenuActionItemStyle,
 )
@@ -64,6 +65,7 @@ if TYPE_CHECKING:
         TextInput as TextInputPayload,
         SelectDefaultValues as SelectDefaultValuesPayload,
         SectionComponent as SectionComponentPayload,
+        SectionV2Component as SectionV2ComponentPayload,
         TextComponent as TextComponentPayload,
         MediaGalleryComponent as MediaGalleryComponentPayload,
         FileComponent as FileComponentPayload,
@@ -897,6 +899,76 @@ class SectionComponent(Component):
         return payload
 
 
+class SectionV2Component(Component):
+    """Represents a Section v2 from the Discord Bot UI Kit.
+
+    Section v2 supports an optional leading Thumbnail and an optional trailing
+    Thumbnail, Button, or OverflowMenu.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        The user constructible type is :class:`discord.ui.SectionV2`.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ----------
+    children: List[:class:`TextDisplay`]
+        The text displays on this section.
+    leading_accessory: Optional[:class:`Component`]
+        Leading accessory (Thumbnail only).
+    trailing_accessory: Optional[:class:`Component`]
+        Trailing accessory (Thumbnail, Button, or OverflowMenu).
+    id: Optional[:class:`int`]
+        The ID of this component.
+    """
+
+    __slots__ = (
+        'children',
+        'leading_accessory',
+        'trailing_accessory',
+        'id',
+    )
+
+    __repr_info__ = __slots__
+
+    def __init__(self, data: SectionV2ComponentPayload, state: Optional[ConnectionState]) -> None:
+        self.children: List[SectionComponentType] = []
+        leading = data.get('leading_accessory')
+        trailing = data.get('trailing_accessory')
+        self.leading_accessory: Optional[SectionAccessoryType] = (
+            _component_factory(leading, state) if leading is not None else None  # type: ignore
+        )
+        self.trailing_accessory: Optional[SectionAccessoryType] = (
+            _component_factory(trailing, state) if trailing is not None else None  # type: ignore
+        )
+        self.id: Optional[int] = data.get('id')
+
+        for component_data in data.get('components', []):
+            component = _component_factory(component_data, state)
+            if component is not None:
+                self.children.append(component)  # type: ignore
+
+    @property
+    def type(self) -> Literal[ComponentType.section_v2]:
+        return ComponentType.section_v2
+
+    def to_dict(self) -> SectionV2ComponentPayload:
+        payload: SectionV2ComponentPayload = {
+            'type': self.type.value,
+            'components': [c.to_dict() for c in self.children],
+        }
+        if self.leading_accessory is not None:
+            payload['leading_accessory'] = self.leading_accessory.to_dict()  # type: ignore
+        if self.trailing_accessory is not None:
+            payload['trailing_accessory'] = self.trailing_accessory.to_dict()  # type: ignore
+        if self.id is not None:
+            payload['id'] = self.id
+        return payload
+
+
 class ThumbnailComponent(Component):
     """Represents a Thumbnail from the Discord Bot UI Kit.
 
@@ -919,6 +991,10 @@ class ThumbnailComponent(Component):
         Whether this thumbnail is flagged as a spoiler.
     id: Optional[:class:`int`]
         The ID of this component.
+    size: :class:`ThumbnailSize`
+        The size of the thumbnail.
+
+        .. versionadded:: 2.8
     """
 
     __slots__ = (
@@ -926,6 +1002,7 @@ class ThumbnailComponent(Component):
         'spoiler',
         'description',
         'id',
+        'size',
     )
 
     __repr_info__ = __slots__
@@ -939,6 +1016,7 @@ class ThumbnailComponent(Component):
         self.description: Optional[str] = data.get('description')
         self.spoiler: bool = data.get('spoiler', False)
         self.id: Optional[int] = data.get('id')
+        self.size: ThumbnailSize = try_enum(ThumbnailSize, data.get('size', 0))
 
     @property
     def type(self) -> Literal[ComponentType.thumbnail]:
@@ -950,6 +1028,7 @@ class ThumbnailComponent(Component):
             'description': self.description,
             'spoiler': self.spoiler,
             'type': self.type.value,
+            'size': self.size.value,
         }
 
         if self.id is not None:
@@ -2126,6 +2205,8 @@ def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] 
         return SelectMenu(data)  # type: ignore
     elif data['type'] == 9:
         return SectionComponent(data, state)
+    elif data['type'] == 29:
+        return SectionV2Component(data, state)
     elif data['type'] == 10:
         return TextDisplay(data)
     elif data['type'] == 11:

@@ -59,6 +59,7 @@ from ..components import (
     Button as ButtonComponent,
     SelectMenu as SelectComponent,
     SectionComponent,
+    SectionV2Component,
     TextDisplay as TextDisplayComponent,
     MediaGalleryComponent,
     FileComponent,
@@ -112,6 +113,15 @@ def _walk_all_components(components: Sequence[Component]) -> Iterator[Component]
         elif isinstance(item, SectionComponent):
             yield from item.children
             yield from _walk_all_components([item.accessory])
+        elif isinstance(item, SectionV2Component):
+            yield from item.children
+            accessories = []
+            if item.leading_accessory is not None:
+                accessories.append(item.leading_accessory)
+            if item.trailing_accessory is not None:
+                accessories.append(item.trailing_accessory)
+            if accessories:
+                yield from _walk_all_components(accessories)
         elif isinstance(item, OverflowMenuComponent):
             for group in item.groups:
                 yield from group.children
@@ -136,6 +146,10 @@ def _component_to_item(component: Component, parent: Optional[Item] = None) -> I
         from .section import Section
 
         item = Section.from_component(component)
+    elif isinstance(component, SectionV2Component):
+        from .section_v2 import SectionV2
+
+        item = SectionV2.from_component(component)
     elif isinstance(component, TextDisplayComponent):
         from .text_display import TextDisplay
 

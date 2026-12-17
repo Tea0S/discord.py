@@ -30,12 +30,13 @@ from typing_extensions import NotRequired
 from .emoji import PartialEmoji
 from .channel import ChannelType
 
-ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28]
+ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28, 29]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 TextStyle = Literal[1, 2]
 DefaultValueType = Literal['user', 'role', 'channel']
 SeparatorSpacing = Literal[1, 2]
 MediaItemLoadingState = Literal[0, 1, 2, 3]
+ThumbnailSize = Literal[0, 1, 2, 3, 4]
 OverflowMenuActionItemStyle = Literal[1, 2, 3]
 
 
@@ -136,6 +137,13 @@ class SectionComponent(ComponentBase):
     accessory: SectionAccessory
 
 
+class SectionV2Component(ComponentBase):
+    type: Literal[29]
+    components: List[SectionChildComponent]
+    leading_accessory: NotRequired[SectionLeadingAccessory]
+    trailing_accessory: NotRequired[SectionTrailingAccessory]
+
+
 class TextComponent(ComponentBase):
     type: Literal[10]
     content: str
@@ -158,6 +166,7 @@ class ThumbnailComponent(ComponentBase):
     media: UnfurledMediaItem
     description: NotRequired[Optional[str]]
     spoiler: NotRequired[bool]
+    size: NotRequired[ThumbnailSize]
 
 
 class MediaGalleryItem(TypedDict):
@@ -282,6 +291,7 @@ ContainerChildComponent = Union[
     MediaGalleryComponent,
     FileComponent,
     SectionComponent,
+    SectionV2Component,
     SeparatorComponent,
     ThumbnailComponent,
     CollapsibleComponent,
@@ -298,6 +308,7 @@ LabelChildComponent = Union[
 CollapsibleChildComponent = Union[
     ActionRow,
     SectionComponent,
+    SectionV2Component,
     TextComponent,
     MediaGalleryComponent,
     FileComponent,
@@ -305,6 +316,8 @@ CollapsibleChildComponent = Union[
 ]
 OverflowMenuGroupChildComponent = Union[OverflowMenuActionItem]
 SectionAccessory = Union[ButtonComponent, ThumbnailComponent, OverflowMenuComponent]
+SectionLeadingAccessory = ThumbnailComponent
+SectionTrailingAccessory = Union[ButtonComponent, ThumbnailComponent, OverflowMenuComponent]
 SectionChildComponent = TextComponent
 Component = Union[
     ActionRowChildComponent,
