@@ -699,6 +699,7 @@ class ComponentType(Enum):
     radio_group = 21
     checkbox_group = 22
     checkbox = 23
+    collapsible = 24
     overflow_menu = 25
     overflow_menu_action_item = 26
 

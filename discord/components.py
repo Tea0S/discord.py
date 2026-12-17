@@ -79,6 +79,8 @@ if TYPE_CHECKING:
         CheckboxGroupComponent as CheckboxGroupComponentPayload,
         CheckboxGroupOption as CheckboxGroupOptionPayload,
         CheckboxComponent as CheckboxComponentPayload,
+        CollapsibleComponent as CollapsibleComponentPayload,
+        CollapsibleItem as CollapsibleItemPayload,
         OverflowMenuComponent as OverflowMenuComponentPayload,
         OverflowMenuGroup as OverflowMenuGroupPayload,
         OverflowMenuActionItem as OverflowMenuActionItemPayload,
@@ -100,6 +102,15 @@ if TYPE_CHECKING:
         'FileComponent',
         'SectionComponent',
         'Component',
+        'CollapsibleComponent',
+    ]
+    CollapsibleItemChildComponentType = Union[
+        'ActionRow',
+        'SectionComponent',
+        'TextDisplay',
+        'MediaGalleryComponent',
+        'FileComponent',
+        'SeparatorComponent',
     ]
     OptionPayload = Union[SelectOptionPayload, RadioGroupOptionPayload, CheckboxGroupOptionPayload]
     SectionAccessoryType = Union['Button', 'ThumbnailComponent', 'OverflowMenuComponent']
@@ -131,6 +142,8 @@ __all__ = (
     'CheckboxComponent',
     'RadioGroupOption',
     'CheckboxGroupOption',
+    'CollapsibleComponent',
+    'CollapsibleItem',
     'OverflowMenuComponent',
     'OverflowMenuGroup',
     'OverflowMenuActionItemComponent',
@@ -155,6 +168,7 @@ class Component:
     - :class:`Container`
     - :class:`LabelComponent`
     - :class:`FileUploadComponent`
+    - :class:`CollapsibleComponent`
     - :class:`OverflowMenuComponent`
     - :class:`OverflowMenuActionItemComponent`
 
@@ -1940,6 +1954,110 @@ class OverflowMenuActionItemComponent(Component):
         return payload
 
 
+class CollapsibleComponent(Component):
+    """Represents a collapsible component from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        The user constructible and usable type for creating a collapsible is
+        :class:`discord.ui.Collapsible` not this one.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ------------
+    id: Optional[:class:`int`]
+        The ID of this component.
+    items: List[:class:`CollapsibleItem`]
+        The items this collapsible has.
+    """
+
+    __slots__: Tuple[str, ...] = ('items', 'id')
+
+    __repr_info__: ClassVar[Tuple[str, ...]] = __slots__
+
+    def __init__(self, data: CollapsibleComponentPayload, state: Optional[ConnectionState] = None) -> None:
+        self.items: List[CollapsibleItem] = []
+        self.id: Optional[int] = data.get('id')
+
+        for child in data['items']:
+            self.items.append(CollapsibleItem(child, state))
+
+    @property
+    def type(self) -> Literal[ComponentType.collapsible]:
+        """:class:`ComponentType`: The type of component."""
+        return ComponentType.collapsible
+
+    def to_dict(self) -> CollapsibleComponentPayload:
+        payload: CollapsibleComponentPayload = {
+            'type': self.type.value,
+            'items': [c.to_dict() for c in self.items],
+        }
+        if self.id is not None:
+            payload['id'] = self.id
+        return payload
+
+
+class CollapsibleItem:
+    """Represents a :class:`CollapsibleComponent` item from the Discord Bot UI Kit.
+
+    .. note::
+
+        The user constructible and usable type for creating a collapsible item is
+        :class:`discord.ui.CollapsibleItem` not this one.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ------------
+    label: :class:`str`
+        The label of this collapsible item.
+    description: Optional[:class:`str`]
+        The description of this collapsible item.
+    expanded: :class:`bool`
+        Whether this collapsible item is expanded.
+    children: List[:class:`Component`]
+        The children of this collapsible item.
+    """
+
+    __slots__: Tuple[str, ...] = ('children', 'label', 'description', 'expanded')
+
+    def __init__(
+        self,
+        data: CollapsibleItemPayload,
+        state: Optional[ConnectionState] = None,
+    ) -> None:
+        self.children: List[CollapsibleItemChildComponentType] = []
+        self.label: str = data['label']
+        self.description: Optional[str] = data.get('description')
+        self.expanded: bool = data.get('expanded', False)
+
+        for child in data['components']:
+            comp = _component_factory(child, state)
+
+            if comp:
+                self.children.append(comp)  # pyright: ignore[reportArgumentType]
+
+    def __repr__(self) -> str:
+        return (
+            f'<{self.__class__.__name__} label={self.label!r} description={self.description!r} '
+            f'expanded={self.expanded!r} children={self.children!r}>'
+        )
+
+    def to_dict(self) -> CollapsibleItemPayload:
+        payload: CollapsibleItemPayload = {
+            'label': self.label,
+            'expanded': self.expanded,
+            'components': [c.to_dict() for c in self.children],
+        }
+        if self.description:
+            payload['description'] = self.description
+        return payload
+
+
+
 def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] = None) -> Optional[Component]:
     if data['type'] == 1:
         return ActionRow(data)
@@ -1973,8 +2091,11 @@ def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] 
         return CheckboxGroupComponent(data)
     elif data['type'] == 23:
         return CheckboxComponent(data)
+    elif data['type'] == 24:
+        return CollapsibleComponent(data, state)
     elif data['type'] == 25:
         return OverflowMenuComponent(data)
     elif data['type'] == 26:
         return OverflowMenuActionItemComponent(data)
     return None
+

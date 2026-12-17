@@ -229,6 +229,15 @@ CheckboxGroupComponent
     :members:
     :inherited-members:
 
+CollapsibleComponent
+~~~~~~~~~~~~~~~~~~~~
+
+.. attributetable:: CollapsibleComponent
+
+.. autoclass:: CollapsibleComponent()
+    :members:
+    :inherited-members:
+
 
 Overflow
 ~~~~~~~~~
@@ -402,6 +411,14 @@ CheckboxGroupOption
 .. attributetable:: CheckboxGroupOption
 
 .. autoclass:: CheckboxGroupOption()
+    :members:
+
+CollapsibleItem
+~~~~~~~~~~~~~~~
+
+.. attributetable:: CollapsibleItem
+
+.. autoclass:: CollapsibleItem()
     :members:
 
 Enumerations
@@ -585,6 +602,12 @@ Enumerations
         Represents a checkbox component.
 
         .. versionadded:: 2.7
+
+    .. attribute:: collapsible
+
+        Represents a collapsible component.
+
+        .. versionadded:: 2.8
 
     .. attribute:: overflow_menu
 
@@ -1085,6 +1108,26 @@ action_item
 
 .. autofunction:: discord.ui.action_item
     :decorator:
+
+Collapsible
+~~~~~~~~~~~
+
+.. attributetable:: discord.ui.Collapsible
+
+.. autoclass:: discord.ui.Collapsible
+    :members:
+    :inherited-members:
+    :exclude-members: callback
+
+
+CollapsibleItem
+~~~~~~~~~~~~~~~
+
+.. attributetable:: discord.ui.CollapsibleItem
+
+.. autoclass:: discord.ui.CollapsibleItem
+    :members:
+
 
 .. _discord_app_commands:
 

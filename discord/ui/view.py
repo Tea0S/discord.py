@@ -66,6 +66,7 @@ from ..components import (
     ThumbnailComponent,
     Container as ContainerComponent,
     LabelComponent,
+    CollapsibleComponent,
     OverflowMenuActionItemComponent,
     OverflowMenuComponent,
 )
@@ -104,6 +105,10 @@ def _walk_all_components(components: Sequence[Component]) -> Iterator[Component]
     for item in components:
         if isinstance(item, (ActionRowComponent, ContainerComponent)):
             yield from _walk_all_components(item.children)
+        elif isinstance(item, CollapsibleComponent):
+            yield item
+            for child in item.items:
+                yield from _walk_all_components(child.children)
         elif isinstance(item, SectionComponent):
             yield from item.children
             yield from _walk_all_components([item.accessory])
@@ -159,6 +164,10 @@ def _component_to_item(component: Component, parent: Optional[Item] = None) -> I
         from .label import Label
 
         item = Label.from_component(component)
+    elif isinstance(component, CollapsibleComponent):
+        from .collapsible import Collapsible
+
+        item = Collapsible.from_component(component)
     elif isinstance(component, OverflowMenuComponent):
         from .overflow_menu.menu import OverflowMenu
 

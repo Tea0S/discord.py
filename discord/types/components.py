@@ -30,7 +30,7 @@ from typing_extensions import NotRequired
 from .emoji import PartialEmoji
 from .channel import ChannelType
 
-ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 25, 26]
+ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 24, 25, 26]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 TextStyle = Literal[1, 2]
 DefaultValueType = Literal['user', 'role', 'channel']
@@ -235,6 +235,18 @@ class CheckboxComponent(ComponentBase):
     default: NotRequired[bool]
 
 
+class CollapsibleComponent(ComponentBase):
+    type: Literal[24]
+    items: List[CollapsibleItem]
+
+
+class CollapsibleItem(TypedDict):
+    label: str
+    description: NotRequired[str]
+    expanded: NotRequired[bool]
+    components: List[CollapsibleChildComponent]
+
+
 class OverflowMenuComponent(ComponentBase):
     type: Literal[25]
     groups: List[OverflowMenuGroup]
@@ -265,6 +277,7 @@ ContainerChildComponent = Union[
     SectionComponent,
     SeparatorComponent,
     ThumbnailComponent,
+    CollapsibleComponent,
 ]
 LabelChildComponent = Union[
     TextInput,
@@ -273,6 +286,14 @@ LabelChildComponent = Union[
     RadioGroupComponent,
     CheckboxGroupComponent,
     CheckboxComponent,
+]
+CollapsibleChildComponent = Union[
+    ActionRow,
+    SectionComponent,
+    TextComponent,
+    MediaGalleryComponent,
+    FileComponent,
+    SeparatorComponent,
 ]
 OverflowMenuGroupChildComponent = Union[OverflowMenuActionItem]
 SectionAccessory = Union[ButtonComponent, ThumbnailComponent, OverflowMenuComponent]
@@ -283,5 +304,6 @@ Component = Union[
     LabelChildComponent,
     ContainerChildComponent,
     ContainerComponent,
+    CollapsibleComponent,
     OverflowMenuGroupChildComponent,
 ]
