@@ -1086,6 +1086,7 @@ class ConnectionState(Generic[ClientT]):
                 if member is not None:
                     self.dispatch('thread_member_remove', member)
             else:
+                thread.me = None
                 self.dispatch('thread_remove', thread)
 
     def parse_guild_member_add(self, data: gw.GuildMemberAddEvent) -> None:
